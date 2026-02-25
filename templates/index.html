@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banana Leaf Disease Detection | AI-Powered Agriculture</title>
+  <meta name="description"
+    content="AI-powered banana leaf disease detection. Upload or use live camera to detect diseases instantly with confidence scores and remedy suggestions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+
+  <!-- ===== BACKGROUND ===== -->
+  <div class="bg-canvas">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="leaf-shapes" aria-hidden="true">
+      <svg class="ls1" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 10 Q180 60 170 160 Q160 280 100 390 Q40 280 30 160 Q20 60 100 10Z" fill="#52be80" />
+        <line x1="100" y1="10" x2="100" y2="390" stroke="#27ae60" stroke-width="4" />
+        <path d="M100 80 Q140 100 160 130" stroke="#27ae60" stroke-width="2" fill="none" />
+        <path d="M100 120 Q60 140 40 170" stroke="#27ae60" stroke-width="2" fill="none" />
+        <path d="M100 160 Q145 185 165 220" stroke="#27ae60" stroke-width="2" fill="none" />
+        <path d="M100 200 Q55 225 35 260" stroke="#27ae60" stroke-width="2" fill="none" />
+      </svg>
+      <svg class="ls2" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 10 Q180 60 170 160 Q160 280 100 390 Q40 280 30 160 Q20 60 100 10Z" fill="#27ae60" />
+        <line x1="100" y1="10" x2="100" y2="390" stroke="#1e8449" stroke-width="4" />
+      </svg>
+      <svg class="ls3" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 10 Q180 60 170 160 Q160 280 100 390 Q40 280 30 160 Q20 60 100 10Z" fill="#1e8449" />
+        <line x1="100" y1="10" x2="100" y2="390" stroke="#145a32" stroke-width="4" />
+      </svg>
+      <svg class="ls4" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 10 Q180 60 170 160 Q160 280 100 390 Q40 280 30 160 Q20 60 100 10Z" fill="#145a32" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <a href="#" class="nav-logo">
+      <div class="logo-icon"></div>
+      <span>BananaLeaf<strong style="color:#52be80">AI</strong></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Home</a></li>
+      <li><a href="#">About Project</a></li>
+    </ul>
+    <div class="nav-badge">
+      <span class="live-dot"></span>
+      AI Model Active
+    </div>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main-center">
+
+    <!-- Page Title -->
+    <div class="page-title">
+      <h1>Detect Banana Leaf <span class="highlight">Prediction</span></h1>
+      <p>Upload an image or use your live camera — our AI model instantly identifies diseases and suggests remedies.</p>
+    </div>
+
+    <!-- Big Card -->
+    <div class="main-card">
+
+      <!-- Card Header with Tabs -->
+      <div class="card-tabs">
+        <button class="tab-btn active" id="tabUpload" onclick="switchTab('upload')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          Upload Image
+        </button>
+        <button class="tab-btn" id="tabCamera" onclick="switchTab('camera')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z" />
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+          </svg>
+          Live Camera
+        </button>
+      </div>
+
+      <div class="card-body">
+
+        <!-- Error Box -->
+        <div class="error-box" id="errorBox" role="alert">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            style="flex-shrink:0;margin-top:1px">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="errorText">Something went wrong. Please try again.</span>
+        </div>
+
+        <!-- ===== UPLOAD PANEL ===== -->
+        <div id="panelUpload" class="tab-panel active">
+
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Upload banana leaf image">
+            <div class="upload-icon-wrap" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <h3>Click or Drag Image Here</h3>
+            <p>Upload a clear leaf photo or <span class="browse-link" id="browseBtn" role="button">browse files</span>
+            </p>
+            <p style="margin-top:5px;font-size:0.75rem;color:#bbb">JPG, PNG, WEBP · Max 10MB</p>
+            <input type="file" id="image" accept="image/jpeg,image/png,image/webp,image/jpg" aria-label="File input" />
+          </div>
+
+          <!-- Image Preview -->
+          <div class="preview-container" id="previewContainer">
+            <img id="previewImg" src="" alt="Leaf preview" />
+            <div class="preview-overlay">
+              <span class="preview-filename" id="previewFilename"></span>
+            </div>
+            <button class="preview-remove" id="removeBtn" aria-label="Remove image">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Predict Button (Upload) -->
+          <button class="btn-predict" id="predictBtn" onclick="uploadImage()" disabled aria-label="Predict disease">
+            <div class="spinner" id="spinner" aria-hidden="true"></div>
+            <svg id="btnIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14l-4-4 1.41-1.41L11 13.17l6.59-6.59L19 8l-8 8z" />
+            </svg>
+            <span id="btnLabel">Analyze Leaf</span>
+          </button>
+
+        </div><!-- /panelUpload -->
+
+        <!-- ===== CAMERA PANEL ===== -->
+        <div id="panelCamera" class="tab-panel">
+
+          <!-- Camera Feed -->
+          <div class="camera-box" id="cameraBox">
+            <video id="cameraFeed" autoplay playsinline muted></video>
+            <canvas id="snapCanvas" style="display:none"></canvas>
+            <div class="camera-idle" id="cameraIdle">
+              <div class="cam-icon">📷</div>
+              <p>Camera not started</p>
+              <span>Click "Start Camera" below</span>
+            </div>
+            <!-- Snapshot preview over camera -->
+            <img id="snapPreview" src="" alt="Snapshot" style="display:none" />
+            <div class="cam-overlay-label" id="camLabel" style="display:none">📸 Snapshot captured</div>
+          </div>
+
+          <!-- Camera Controls -->
+          <div class="cam-controls">
+            <button class="btn-cam-start" id="btnStartCam" onclick="startCamera()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="10 8 16 12 10 16 10 8" />
+              </svg>
+              Start Camera
+            </button>
+            <button class="btn-cam-snap" id="btnSnap" onclick="takeSnapshot()" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              Capture
+            </button>
+            <button class="btn-cam-stop" id="btnStopCam" onclick="stopCamera()" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              </svg>
+              Stop
+            </button>
+          </div>
+
+          <!-- Predict Button (Camera) -->
+          <button class="btn-predict" id="predictBtnCam" onclick="predictFromCamera()" disabled
+            aria-label="Predict from camera">
+            <div class="spinner" id="spinnerCam" aria-hidden="true"></div>
+            <svg id="btnIconCam" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14l-4-4 1.41-1.41L11 13.17l6.59-6.59L19 8l-8 8z" />
+            </svg>
+            <span id="btnLabelCam">Predict from Snapshot</span>
+          </button>
+
+        </div><!-- /panelCamera -->
+
+      </div><!-- /card-body -->
+
+      <!-- Result Section (shared) -->
+      <div class="result-section" id="resultSection" role="region" aria-label="Prediction result" aria-live="polite">
+
+        <div class="result-row">
+          <div class="result-icon-box disease" id="resultIcon" aria-hidden="true">🔬</div>
+          <div>
+            <div class="result-disease-label">Detected Condition</div>
+            <div class="result-disease-name"><span id="disease">—</span></div>
+          </div>
+        </div>
+
+        <div class="conf-row">
+          <span class="conf-label">Confidence Score</span>
+          <span class="conf-pct"><span id="confidence">—</span></span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progressFill"></div>
+        </div>
+
+        <div class="remedy-card">
+          <div class="remedy-heading">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            Remedy Suggestion
+          </div>
+          <div class="remedy-text"><span id="remedy">—</span></div>
+        </div>
+
+        <div class="status-tags" id="statusTags"></div>
+
+      </div><!-- /result-section -->
+
+    </div><!-- /main-card -->
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="page-footer">
+    Final Year Project – AI &amp; ML · Banana Leaf Disease Detection System © 2026
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

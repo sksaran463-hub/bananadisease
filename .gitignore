@@ -1,0 +1,8 @@
+venv/
+banana_model/
+*.h5
+*.pb
+__pycache__/
+dataset/
+train/
+test/
